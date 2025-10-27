@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        :root {
+            --bg-color: #e8f4ff;
+            --container-bg: #ffffff;
+            --text-color: #2d3a4b;
+            --text-secondary: #5a6a85;
+            --primary-color: #4f8cff;
+            --primary-hover: #2563eb;
+            --danger-color: #ef4444;
+            --success-color: #22c55e;
+            --border-color: #dde5f4;
+        }
+
+        body.dark-mode {
+            --bg-color: #1e2c3a;
+            --container-bg: #2a3b4d;
+            --text-color: #ffffff;
+            --text-secondary: #b0b8c1;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --border-color: #3a4b5d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        .container {
+            max-width: 800px;
+            margin: 60px auto;
+            background: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 40px 32px 32px 32px;
+        }
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin: 0 8px;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .footer {
+            margin-top: 40px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+        nav {
+            text-align: center;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--container-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--container-bg);
+            color: var(--text-color);
+        }
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-section select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--container-bg);
+            color: var(--text-color);
+        }
+        .students-list {
+            margin-top: 24px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .students-list th, .students-list td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+            background: var(--container-bg);
+            color: var(--text-color);
+        }
+        .students-list th {
+            background: var(--primary-color);
+            color: white;
+        }
+        .students-list tr:nth-child(even) td {
+            background: var(--bg-color);
+        }
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+        .edit-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        .delete-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+        .view-btn {
+            background: var(--success-color);
+            color: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--container-bg);
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--container-bg);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        .stat-card h3 {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .stat-card p {
+            margin: 10px 0 0 0;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--container-bg);
+            padding: 12px 24px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 100%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <button class="btn" onclick="showPage('home')">Home</button>
+            <button class="btn" onclick="showPage('list')">Students List</button>
+            <button class="btn" onclick="showPage('add')">Add Student</button>
+            <button class="btn" onclick="showPage('stats')">Statistics</button>
+            <button class="btn" onclick="showPage('about')">About</button>
+        </nav>
+        
+        <div id="home" class="page">
+            <h1>Student Management System</h1>
+            <p>Welcome to the Student Management System. Manage students, view records, and more.</p>
+            <div class="stats-section">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <p id="totalStudents">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Departments</h3>
+                    <p id="totalDepartments">0</p>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button onclick="showPage('list')" class="btn">View Students</button>
+            </div>
+        </div>
+
+        <div id="list" class="page" style="display:none">
+            <h1>Students List</h1>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by name, email, or department..." 
+                       oninput="filterStudents()">
+            </div>
+            <div class="filter-section">
+                <select id="departmentFilter" onchange="filterStudents()">
+                    <option value="">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Civil">Civil</option>
+                </select>
+                <select id="sortBy" onchange="filterStudents()">
+                    <option value="name">Sort by Name</option>
+                    <option value="id">Sort by ID</option>
+                    <option value="department">Sort by Department</option>
+                </select>
+            </div>
+            <table class="students-list">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsList">
+                    <!-- Students will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+        <div id="add" class="page" style="display:none">
+            <h1>Add Student</h1>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department:</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">Add Student</button>
+                </div>
+                <div id="addStudentMsg" style="margin-top:16px; text-align:center;"></div>
+            </form>
+        </div>
+        <div id="about" class="page" style="display:none">
+            <h1>About</h1>
+            <p>This is a comprehensive Student Management System built with Spring Boot and MySQL. 
+               You can manage students, add new records, update existing information, and more.</p>
+        </div>
+        <div class="footer">
+            &copy; 2025 Student Management System
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            <h2>Edit Student</h2>
+            <form id="editStudentForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editName">Name:</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDepartment">Department:</label>
+                    <select id="editDepartment" required>
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">Update Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Details Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('viewModal')">&times;</button>
+            <h2>Student Details</h2>
+            <div id="studentDetails">
+                <!-- Student details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+    <script>
+        let currentStudents = [];
+        let isDarkMode = false;
+
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.style.display = 'none');
+            document.getElementById(pageId).style.display = 'block';
+            if (pageId === 'list') {
+                loadStudents();
+            }
+            if (pageId === 'home') {
+                updateDashboardStats();
+            }
+        }
+
+        function updateDashboardStats() {
+            fetch('/students')
+                .then(response => response.json())
+                .then(students => {
+                    document.getElementById('totalStudents').textContent = students.length;
+                    const departments = new Set(students.map(s => s.department));
+                    document.getElementById('totalDepartments').textContent = departments.size;
+                })
+                .catch(err => showToast('Error loading statistics', 'error'));
+        }
+
+        function loadStudents() {
+            const tbody = document.getElementById('studentsList');
+            tbody.innerHTML = 'Loading...';
+            fetch('/students')
+                .then(response => response.json())
+                .then(students => {
+                    currentStudents = students;
+                    displayFilteredStudents(students);
+                })
+                .catch(err => {
+                    tbody.innerHTML = `<tr><td colspan="5">Error loading students: ${err.message}</td></tr>`;
+                });
+        }
+
+        function displayFilteredStudents(students) {
+            const tbody = document.getElementById('studentsList');
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">No students found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = students.map(student => `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.department}</td>
+                    <td>${student.email}</td>
+                    <td>
+                        <button onclick="viewStudent(${student.id})" class="action-btn view-btn">View</button>
+                        <button onclick="editStudent(${student.id})" class="action-btn edit-btn">Edit</button>
+                        <button onclick="deleteStudent(${student.id})" class="action-btn delete-btn">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const departmentFilter = document.getElementById('departmentFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            let filtered = currentStudents.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(searchTerm) ||
+                                    student.email.toLowerCase().includes(searchTerm) ||
+                                    student.department.toLowerCase().includes(searchTerm);
+                const matchesDepartment = !departmentFilter || student.department === departmentFilter;
+                return matchesSearch && matchesDepartment;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'name') return a.name.localeCompare(b.name);
+                if (sortBy === 'department') return a.department.localeCompare(b.department);
+                return a.id - b.id;
+            });
+
+            displayFilteredStudents(filtered);
+        }
+
+        function viewStudent(id) {
+            const student = currentStudents.find(s => s.id === id);
+            if (!student) return;
+
+            const detailsHtml = `
+                <div style="padding: 20px;">
+                    <p><strong>ID:</strong> ${student.id}</p>
+                    <p><strong>Name:</strong> ${student.name}</p>
+                    <p><strong>Department:</strong> ${student.department}</p>
+                    <p><strong>Email:</strong> ${student.email}</p>
+                </div>
+            `;
+            document.getElementById('studentDetails').innerHTML = detailsHtml;
+            document.getElementById('viewModal').classList.add('active');
+        }
+
+        function editStudent(id) {
+            const student = currentStudents.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('editId').value = student.id;
+            document.getElementById('editName').value = student.name;
+            document.getElementById('editDepartment').value = student.department;
+            document.getElementById('editEmail').value = student.email;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                fetch(`/students/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        showToast('Student deleted successfully', 'success');
+                        loadStudents();
+                    } else {
+                        throw new Error('Failed to delete student');
+                    }
+                })
+                .catch(err => showToast('Error: ' + err.message, 'error'));
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // Add Student form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add Student Form
+            const addForm = document.getElementById('addStudentForm');
+            if (addForm) {
+                addForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const student = {
+                        name: document.getElementById('name').value,
+                        department: document.getElementById('department').value,
+                        email: document.getElementById('email').value
+                    };
+                    
+                    fetch('/students', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(student)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            showToast('Student added successfully', 'success');
+                            addForm.reset();
+                            showPage('list');
+                        } else {
+                            return response.text().then(text => { throw new Error(text); });
+                        }
+                    })
+                    .catch(err => showToast('Error: ' + err.message, 'error'));
+                });
+            }
+
+            // Edit Student Form
+            const editForm = document.getElementById('editStudentForm');
+            if (editForm) {
+                editForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const id = document.getElementById('editId').value;
+                    const student = {
+                        name: document.getElementById('editName').value,
+                        department: document.getElementById('editDepartment').value,
+                        email: document.getElementById('editEmail').value
+                    };
+                    
+                    fetch(`/students/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(student)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            showToast('Student updated successfully', 'success');
+                            closeModal('editModal');
+                            loadStudents();
+                        } else {
+                            return response.text().then(text => { throw new Error(text); });
+                        }
+                    })
+                    .catch(err => showToast('Error: ' + err.message, 'error'));
+                });
+            }
+
+            // Initial page load
+            showPage('home');
+        });
+    </script>
+</body>
+</html>
